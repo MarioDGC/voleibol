@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - VolleyManager</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #f59e0b;
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 1100px;
+            margin: 2rem auto;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Left Side - Image */
+        .login-image-side {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.9)),
+                        url('https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?w=800&q=80') center/cover;
+            color: white;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 600px;
+        }
+
+        .login-image-side h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+        }
+
+        .login-image-side p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            line-height: 1.8;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 2rem;
+        }
+
+        .feature-list li {
+            padding: 0.8rem 0;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .feature-list li i {
+            background: rgba(255, 255, 255, 0.2);
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+        }
+
+        /* Right Side - Form */
+        .login-form-side {
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 600px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .login-header .brand {
+            color: var(--primary-color);
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-header p {
+            color: #64748b;
+            font-size: 1rem;
+        }
+
+        .form-floating {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1rem 1rem 1rem 3rem;
+            height: auto;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            z-index: 10;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            z-index: 10;
+            transition: color 0.3s ease;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary-color);
+        }
+
+        .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, var(--primary-color), #1e40af);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 1rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .divider {
+            text-align: center;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 100%;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 1rem;
+            position: relative;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .back-link a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .back-link a:hover {
+            color: #1e40af;
+        }
+
+        /* Alert messages */
+        .alert-custom {
+            border-radius: 12px;
+            border: none;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .login-image-side {
+                min-height: auto;
+                padding: 2rem;
+            }
+
+            .login-image-side h2 {
+                font-size: 2rem;
+            }
+
+            .login-form-side {
+                padding: 2rem 1.5rem;
+                min-height: auto;
+            }
+
+            .feature-list {
+                margin-top: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="row g-0">
+                    <!-- Left Side - Image & Info -->
+                    <div class="col-lg-5 d-none d-lg-flex">
+                        <div class="login-image-side">
+                            <div>
+                                <h2>
+                                    <i class="fas fa-volleyball-ball me-2"></i>
+                                    Bienvenido de Vuelta
+                                </h2>
+                                <p>
+                                    Accede a la plataforma más completa para gestionar torneos de voleybol profesionalmente.
+                                </p>
+                                <ul class="feature-list">
+                                    <li>
+                                        <i class="fas fa-check"></i>
+                                        Gestión completa de torneos
+                                    </li>
+                                    <li>
+                                        <i class="fas fa-check"></i>
+                                        Estadísticas en tiempo real
+                                    </li>
+                                    <li>
+                                        <i class="fas fa-check"></i>
+                                        Control de equipos y jugadores
+                                    </li>
+                                    <li>
+                                        <i class="fas fa-check"></i>
+                                        Roles de partidos automatizados
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Side - Login Form -->
+                    <div class="col-lg-7">
+                        <div class="login-form-side">
+                            <div class="login-header">
+                                <div class="brand">
+                                    <i class="fas fa-volleyball-ball me-2"></i>VolleyManager
+                                </div>
+                                <p>Ingresa tus credenciales para acceder</p>
+                            </div>
+
+                            <!-- Alert para mensajes (oculto por defecto) -->
+                            <div id="alertContainer"></div>
+
+                            <!-- Login Form -->
+                            <form id="loginForm" novalidate>
+                                <!-- Email Input -->
+                                <div class="input-group">
+                                    <i class="fas fa-envelope input-icon"></i>
+                                    <input
+                                        type="email"
+                                        class="form-control"
+                                        id="email"
+                                        placeholder="Correo electrónico"
+                                        required
+                                    >
+                                    <div class="invalid-feedback">
+                                        Por favor ingresa un correo válido.
+                                    </div>
+                                </div>
+
+                                <!-- Password Input -->
+                                <div class="input-group">
+                                    <i class="fas fa-lock input-icon"></i>
+                                    <input
+                                        type="password"
+                                        class="form-control"
+                                        id="password"
+                                        placeholder="Contraseña"
+                                        required
+                                        minlength="6"
+                                    >
+                                    <button
+                                        type="button"
+                                        class="password-toggle"
+                                        id="togglePassword"
+                                        aria-label="Mostrar contraseña"
+                                    >
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <div class="invalid-feedback">
+                                        La contraseña debe tener al menos 6 caracteres.
+                                    </div>
+                                </div>
+
+                                <!-- Remember & Forgot -->
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="form-check">
+                                        <input
+                                            class="form-check-input"
+                                            type="checkbox"
+                                            id="rememberMe"
+                                        >
+                                        <label class="form-check-label" for="rememberMe">
+                                            Recordarme
+                                        </label>
+                                    </div>
+                                    <a href="#" class="text-decoration-none" style="color: var(--primary-color);">
+                                        ¿Olvidaste tu contraseña?
+                                    </a>
+                                </div>
+
+                                <!-- Login Button -->
+                                <button type="submit" class="btn btn-login">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+                                </button>
+                            </form>
+
+                            <!-- Divider -->
+                            <div class="divider">
+                                <span>¿Nuevo en la plataforma?</span>
+                            </div>
+
+                            <!-- Back to home -->
+                            <div class="back-link">
+                                <a href="index.html">
+                                    <i class="fas fa-arrow-left me-2"></i>Volver al inicio
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /**
+         * Login Form Handler
+         * Maneja la validación y envío del formulario de login
+         */
+        class LoginFormHandler {
+            constructor() {
+                this.form = document.getElementById('loginForm');
+                this.emailInput = document.getElementById('email');
+                this.passwordInput = document.getElementById('password');
+                this.togglePasswordBtn = document.getElementById('togglePassword');
+                this.rememberMeCheckbox = document.getElementById('rememberMe');
+                this.alertContainer = document.getElementById('alertContainer');
+
+                this.initializeEventListeners();
+                this.loadRememberedEmail();
+            }
+
+            /**
+             * Inicializa los event listeners
+             */
+            initializeEventListeners() {
+                // Submit del formulario
+                this.form.addEventListener('submit', (e) => this.handleSubmit(e));
+
+                // Toggle password visibility
+                this.togglePasswordBtn.addEventListener('click', () => this.togglePasswordVisibility());
+
+                // Limpiar validación al escribir
+                this.emailInput.addEventListener('input', () => this.clearValidation(this.emailInput));
+                this.passwordInput.addEventListener('input', () => this.clearValidation(this.passwordInput));
+            }
+
+            /**
+             * Maneja el envío del formulario
+             */
+            handleSubmit(event) {
+                event.preventDefault();
+
+                // Validar formulario
+                if (!this.form.checkValidity()) {
+                    event.stopPropagation();
+                    this.form.classList.add('was-validated');
+                    return;
+                }
+
+                // Obtener valores
+                const email = this.emailInput.value.trim();
+                const password = this.passwordInput.value;
+                const rememberMe = this.rememberMeCheckbox.checked;
+
+                // Guardar email si se seleccionó "recordarme"
+                if (rememberMe) {
+                    localStorage.setItem('rememberedEmail', email);
+                } else {
+                    localStorage.removeItem('rememberedEmail');
+                }
+
+                // Simular login (aquí iría la llamada AJAX real)
+                this.simulateLogin(email, password);
+            }
+
+            /**
+             * Simula el proceso de login
+             * En producción, esto haría una llamada AJAX al backend
+             */
+            simulateLogin(email, password) {
+                // Mostrar loading
+                this.showAlert('Iniciando sesión...', 'info');
+
+                // Simular delay de red
+                setTimeout(() => {
+                    // Credenciales de prueba
+                    const validUsers = [
+                        { email: 'admin@volleymanager.com', password: '123456', role: 'admin' },
+                        { email: 'arbitro@volleymanager.com', password: '123456', role: 'referee' },
+                        { email: 'capitan@volleymanager.com', password: '123456', role: 'captain' },
+                        { email: 'jugador@volleymanager.com', password: '123456', role: 'player' }
+                    ];
+
+                    const user = validUsers.find(u => u.email === email && u.password === password);
+
+                    if (user) {
+                        // Login exitoso
+                        this.showAlert('¡Login exitoso! Redirigiendo...', 'success');
+
+                        // Guardar sesión simulada
+                        sessionStorage.setItem('currentUser', JSON.stringify({
+                            email: user.email,
+                            role: user.role
+                        }));
+
+                        // Redireccionar al dashboard después de 1.5 segundos
+                        setTimeout(() => {
+                            window.location.href = 'dashboard.html';
+                        }, 1500);
+                    } else {
+                        // Login fallido
+                        this.showAlert('Credenciales incorrectas. Intenta nuevamente.', 'danger');
+                        this.form.classList.remove('was-validated');
+                    }
+                }, 1000);
+            }
+
+            /**
+             * Alterna la visibilidad de la contraseña
+             */
+            togglePasswordVisibility() {
+                const type = this.passwordInput.type === 'password' ? 'text' : 'password';
+                this.passwordInput.type = type;
+
+                const icon = this.togglePasswordBtn.querySelector('i');
+                icon.classList.toggle('fa-eye');
+                icon.classList.toggle('fa-eye-slash');
+            }
+
+            /**
+             * Limpia la validación de un input
+             */
+            clearValidation(input) {
+                if (input.classList.contains('is-invalid')) {
+                    input.classList.remove('is-invalid');
+                }
+            }
+
+            /**
+             * Carga el email recordado del localStorage
+             */
+            loadRememberedEmail() {
+                const rememberedEmail = localStorage.getItem('rememberedEmail');
+                if (rememberedEmail) {
+                    this.emailInput.value = rememberedEmail;
+                    this.rememberMeCheckbox.checked = true;
+                }
+            }
+
+            /**
+             * Muestra un mensaje de alerta
+             */
+            showAlert(message, type) {
+                this.alertContainer.innerHTML = `
+                    <div class="alert alert-${type} alert-custom alert-dismissible fade show" role="alert">
+                        <i class="fas fa-${this.getAlertIcon(type)} me-2"></i>
+                        ${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+            }
+
+            /**
+             * Obtiene el icono apropiado para cada tipo de alerta
+             */
+            getAlertIcon(type) {
+                const icons = {
+                    'success': 'check-circle',
+                    'danger': 'exclamation-circle',
+                    'warning': 'exclamation-triangle',
+                    'info': 'info-circle'
+                };
+                return icons[type] || 'info-circle';
+            }
+        }
+
+        // Inicializar cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', () => {
+            new LoginFormHandler();
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - VolleyManager</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #f59e0b;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+            --sidebar-width: 280px;
+            --sidebar-collapsed-width: 80px;
+            --navbar-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light-color);
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            white-space: nowrap;
+            overflow: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar.collapsed .sidebar-brand {
+            opacity: 0;
+        }
+
+        .sidebar-toggle {
+            background: none;
+            border: none;
+            color: var(--dark-color);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--light-color);
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .menu-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .menu-section-title {
+            padding: 0.5rem 1.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #94a3b8;
+            letter-spacing: 0.5px;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar.collapsed .menu-section-title {
+            opacity: 0;
+            height: 0;
+            padding: 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 0.875rem 1.5rem;
+            color: #64748b;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: var(--light-color);
+            color: var(--primary-color);
+        }
+
+        .menu-item.active {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .menu-item i {
+            width: 24px;
+            font-size: 1.2rem;
+            margin-right: 1rem;
+            transition: margin 0.3s ease;
+        }
+
+        .sidebar.collapsed .menu-item i {
+            margin-right: 0;
+        }
+
+        .menu-item-text {
+            white-space: nowrap;
+            overflow: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar.collapsed .menu-item-text {
+            opacity: 0;
+            width: 0;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+        }
+
+        .main-content.expanded {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+
+        /* Top Navbar */
+        .top-navbar {
+            background: white;
+            height: var(--navbar-height);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .navbar-left h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin: 0;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .notification-btn {
+            position: relative;
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .notification-btn:hover {
+            background: var(--light-color);
+            color: var(--primary-color);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--danger-color);
+            color: white;
+            font-size: 0.65rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .user-menu:hover {
+            background: var(--light-color);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 0.9rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        /* Content Area */
+        .content-area {
+            padding: 2rem;
+        }
+
+        /* Stats Cards */
+        .stats-row {
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.blue {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-color);
+        }
+
+        .stat-icon.green {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .stat-icon.orange {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--secondary-color);
+        }
+
+        .stat-icon.red {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--dark-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .stat-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.85rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .stat-trend.up {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .stat-trend.down {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        /* Content Cards */
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header-custom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin: 0;
+        }
+
+        .card-action-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: none;
+            background: var(--light-color);
+            color: var(--primary-color);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .card-action-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Table */
+        .table-custom {
+            width: 100%;
+        }
+
+        .table-custom thead th {
+            background: var(--light-color);
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            padding: 1rem;
+            border: none;
+        }
+
+        .table-custom tbody td {
+            padding: 1rem;
+            color: var(--dark-color);
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .table-custom tbody tr:hover {
+            background: var(--light-color);
+        }
+
+        .badge-custom {
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--secondary-color);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .badge-info {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .content-area {
+                padding: 1rem;
+            }
+
+            .top-navbar {
+                padding: 0 1rem;
+            }
+
+            .user-info {
+                display: none;
+            }
+        }
+
+        /* Mobile Overlay */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        /* User Dropdown */
+        .user-menu {
+            position: relative;
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: calc(100% + 0.5rem);
+            right: 0;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            min-width: 220px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .user-dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .user-dropdown-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .user-dropdown-name {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .user-dropdown-email {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .user-dropdown-menu {
+            padding: 0.5rem 0;
+        }
+
+        .user-dropdown-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            color: #64748b;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .user-dropdown-item:hover {
+            background: var(--light-color);
+            color: var(--primary-color);
+        }
+
+        .user-dropdown-item.danger:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .user-dropdown-item i {
+            width: 20px;
+            margin-right: 0.75rem;
+        }
+
+        /* Logout Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content-custom {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.show .modal-content-custom {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-text {
+            color: #64748b;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-modal {
+            flex: 1;
+            padding: 0.875rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-modal-cancel {
+            background: var(--light-color);
+            color: var(--dark-color);
+        }
+
+        .btn-modal-cancel:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-modal-confirm {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-modal-confirm:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <i class="fas fa-volleyball-ball me-2"></i>
+                <span>VolleyManager</span>
+            </div>
+            <button class="sidebar-toggle d-none d-lg-block" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-menu">
+            <!-- Dashboard -->
+            <div class="menu-section">
+                <div class="menu-section-title">Principal</div>
+                <a class="menu-item active" data-module="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span class="menu-item-text">Dashboard</span>
+                </a>
+            </div>
+
+            <!-- Gestión -->
+            <div class="menu-section" id="adminMenu">
+                <div class="menu-section-title">Gestión</div>
+                <a class="menu-item" data-module="torneos">
+                    <i class="fas fa-trophy"></i>
+                    <span class="menu-item-text">Torneos</span>
+                </a>
+                <a class="menu-item" data-module="equipos">
+                    <i class="fas fa-users"></i>
+                    <span class="menu-item-text">Equipos</span>
+                </a>
+                <a class="menu-item" data-module="jugadores">
+                    <i class="fas fa-user"></i>
+                    <span class="menu-item-text">Jugadores</span>
+                </a>
+                <a class="menu-item" data-module="roles">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span class="menu-item-text">Roles de Partidos</span>
+                </a>
+            </div>
+
+            <!-- Partidos -->
+            <div class="menu-section">
+                <div class="menu-section-title">Partidos</div>
+                <a class="menu-item" data-module="partidos">
+                    <i class="fas fa-volleyball-ball"></i>
+                    <span class="menu-item-text">Mis Partidos</span>
+                </a>
+                <a class="menu-item" data-module="resultados">
+                    <i class="fas fa-list-ol"></i>
+                    <span class="menu-item-text">Resultados</span>
+                </a>
+            </div>
+
+            <!-- Estadísticas -->
+            <div class="menu-section">
+                <div class="menu-section-title">Análisis</div>
+                <a class="menu-item" data-module="estadisticas">
+                    <i class="fas fa-chart-bar"></i>
+                    <span class="menu-item-text">Estadísticas</span>
+                </a>
+                <a class="menu-item" data-module="clasificacion">
+                    <i class="fas fa-ranking-star"></i>
+                    <span class="menu-item-text">Clasificación</span>
+                </a>
+            </div>
+
+            <!-- Finanzas (solo admin) -->
+            <div class="menu-section" id="financeMenu">
+                <div class="menu-section-title">Finanzas</div>
+                <a class="menu-item" data-module="inscripciones">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span class="menu-item-text">Inscripciones</span>
+                </a>
+                <a class="menu-item" data-module="pagos">
+                    <i class="fas fa-credit-card"></i>
+                    <span class="menu-item-text">Pagos</span>
+                </a>
+            </div>
+
+            <!-- Configuración -->
+            <div class="menu-section">
+                <div class="menu-section-title">Sistema</div>
+                <a class="menu-item" data-module="perfil">
+                    <i class="fas fa-user-circle"></i>
+                    <span class="menu-item-text">Mi Perfil</span>
+                </a>
+                <a class="menu-item" data-module="configuracion">
+                    <i class="fas fa-cog"></i>
+                    <span class="menu-item-text">Configuración</span>
+                </a>
+                <a class="menu-item" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="menu-item-text">Cerrar Sesión</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Top Navbar -->
+        <nav class="top-navbar">
+            <div class="navbar-left">
+                <button class="sidebar-toggle d-lg-none me-3" id="mobileSidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 id="pageTitle">Dashboard</h1>
+            </div>
+            <div class="navbar-right">
+                <button class="notification-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </button>
+                <div class="user-menu" id="userMenuToggle">
+                    <div class="user-avatar" id="userAvatar">AD</div>
+                    <div class="user-info">
+                        <div class="user-name" id="userName">Administrador</div>
+                        <div class="user-role" id="userRole">Administrador</div>
+                    </div>
+                    <i class="fas fa-chevron-down d-none d-lg-block" style="color: #94a3b8;"></i>
+
+                    <!-- User Dropdown -->
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="user-dropdown-header">
+                            <div class="user-dropdown-name" id="dropdownUserName">Administrador</div>
+                            <div class="user-dropdown-email" id="dropdownUserEmail">admin@volleymanager.com</div>
+                        </div>
+                        <div class="user-dropdown-menu">
+                            <a class="user-dropdown-item" data-module="perfil">
+                                <i class="fas fa-user"></i>
+                                <span>Mi Perfil</span>
+                            </a>
+                            <a class="user-dropdown-item" data-module="configuracion">
+                                <i class="fas fa-cog"></i>
+                                <span>Configuración</span>
+                            </a>
+                            <div class="user-dropdown-item danger" id="dropdownLogout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Cerrar Sesión</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Content Area -->
+        <div class="content-area" id="contentArea">
+            <!-- Dashboard Content (loaded by default) -->
+        </div>
+    </main>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="modal-overlay" id="logoutModal">
+        <div class="modal-content-custom">
+            <div class="modal-icon">
+                <i class="fas fa-sign-out-alt"></i>
+            </div>
+            <h3 class="modal-title">¿Cerrar Sesión?</h3>
+            <p class="modal-text">
+                ¿Estás seguro de que deseas cerrar tu sesión? Tendrás que iniciar sesión nuevamente para acceder.
+            </p>
+            <div class="modal-actions">
+                <button class="btn-modal btn-modal-cancel" id="cancelLogout">
+                    Cancelar
+                </button>
+                <button class="btn-modal btn-modal-confirm" id="confirmLogout">
+                    Cerrar Sesión
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /**
+         * Dashboard Manager
+         * Gestiona la navegación, módulos y funcionalidad del dashboard
+         */
+        class DashboardManager {
+            constructor() {
+                this.sidebar = document.getElementById('sidebar');
+                this.mainContent = document.getElementById('mainContent');
+                this.contentArea = document.getElementById('contentArea');
+                this.pageTitle = document.getElementById('pageTitle');
+                this.sidebarToggle = document.getElementById('sidebarToggle');
+                this.mobileSidebarToggle = document.getElementById('mobileSidebarToggle');
+                this.sidebarOverlay = document.getElementById('sidebarOverlay');
+                this.menuItems = document.querySelectorAll('.menu-item');
+                this.logoutBtn = document.getElementById('logoutBtn');
+
+                this.currentUser = this.getCurrentUser();
+                this.currentModule = 'dashboard';
+
+                this.initialize();
+            }
+
+            /**
+             * Inicializa el dashboard
+             */
+            initialize() {
+                // Verificar sesión
+                if (!this.currentUser) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                // Configurar UI según rol
+                this.setupUserInterface();
+
+                // Event listeners
+                this.setupEventListeners();
+
+                // Cargar módulo inicial
+                this.loadModule('dashboard');
+            }
+
+            /**
+             * Obtiene el usuario actual desde sessionStorage
+             */
+            getCurrentUser() {
+                const userJson = sessionStorage.getItem('currentUser');
+                return userJson ? JSON.parse(userJson) : null;
+            }
+
+            /**
+             * Configura la interfaz según el rol del usuario
+             */
+            setupUserInterface() {
+                const { email, role } = this.currentUser;
+
+                // Configurar información del usuario
+                const userName = document.getElementById('userName');
+                const userRole = document.getElementById('userRole');
+                const userAvatar = document.getElementById('userAvatar');
+
+                const roleNames = {
+                    'admin': 'Administrador',
+                    'referee': 'Árbitro',
+                    'captain': 'Capitán',
+                    'player': 'Jugador'
+                };
+
+                userName.textContent = email.split('@')[0];
+                userRole.textContent = roleNames[role] || 'Usuario';
+                userAvatar.textContent = email.substring(0, 2).toUpperCase();
+
+                // Ocultar menús según rol
+                if (role !== 'admin') {
+                    document.getElementById('adminMenu')?.remove();
+                    document.getElementById('financeMenu')?.remove();
+                }
+
+                // Configurar dropdown de usuario
+                const dropdownUserName = document.getElementById('dropdownUserName');
+                const dropdownUserEmail = document.getElementById('dropdownUserEmail');
+
+                if (dropdownUserName) dropdownUserName.textContent = email.split('@')[0];
+                if (dropdownUserEmail) dropdownUserEmail.textContent = email;
+            }
+
+            /**
+             * Configura los event listeners
+             */
+            setupEventListeners() {
+                // Toggle sidebar desktop
+                this.sidebarToggle?.addEventListener('click', () => {
+                    this.sidebar.classList.toggle('collapsed');
+                    this.mainContent.classList.toggle('expanded');
+                });
+
+                // Toggle sidebar mobile
+                this.mobileSidebarToggle?.addEventListener('click', () => {
+                    this.sidebar.classList.add('mobile-open');
+                    this.sidebarOverlay.classList.add('active');
+                });
+
+                // Cerrar sidebar mobile
+                this.sidebarOverlay?.addEventListener('click', () => {
+                    this.sidebar.classList.remove('mobile-open');
+                    this.sidebarOverlay.classList.remove('active');
+                });
+
+                // Navegación de menú
+                this.menuItems.forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        const module = item.getAttribute('data-module');
+                        if (module) {
+                            this.loadModule(module);
+                            this.setActiveMenuItem(item);
+
+                            // Cerrar sidebar en mobile
+                            if (window.innerWidth < 768) {
+                                this.sidebar.classList.remove('mobile-open');
+                                this.sidebarOverlay.classList.remove('active');
+                            }
+                        }
+                    });
+                });
+
+                // User dropdown toggle
+                this.setupUserDropdown();
+
+                // Logout desde sidebar
+                this.logoutBtn?.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.showLogoutModal();
+                });
+
+                // Logout desde dropdown
+                const dropdownLogout = document.getElementById('dropdownLogout');
+                dropdownLogout?.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.showLogoutModal();
+                });
+
+                // Modal de logout
+                this.setupLogoutModal();
+            }
+
+            /**
+             * Configura el dropdown del usuario
+             */
+            setupUserDropdown() {
+                const userMenuToggle = document.getElementById('userMenuToggle');
+                const userDropdown = document.getElementById('userDropdown');
+
+                if (!userMenuToggle || !userDropdown) return;
+
+                // Toggle dropdown
+                userMenuToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    userDropdown.classList.toggle('show');
+                });
+
+                // Cerrar dropdown al hacer click fuera
+                document.addEventListener('click', (e) => {
+                    if (!userMenuToggle.contains(e.target)) {
+                        userDropdown.classList.remove('show');
+                    }
+                });
+
+                // Navegación desde dropdown
+                const dropdownItems = userDropdown.querySelectorAll('[data-module]');
+                dropdownItems.forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const module = item.getAttribute('data-module');
+                        if (module) {
+                            this.loadModule(module);
+                            userDropdown.classList.remove('show');
+
+                            // Activar item en sidebar
+                            const sidebarItem = document.querySelector(`.menu-item[data-module="${module}"]`);
+                            if (sidebarItem) {
+                                this.setActiveMenuItem(sidebarItem);
+                            }
+                        }
+                    });
+                });
+            }
+
+            /**
+             * Configura el modal de confirmación de logout
+             */
+            setupLogoutModal() {
+                const logoutModal = document.getElementById('logoutModal');
+                const cancelLogout = document.getElementById('cancelLogout');
+                const confirmLogout = document.getElementById('confirmLogout');
+
+                // Cancelar logout
+                cancelLogout?.addEventListener('click', () => {
+                    this.hideLogoutModal();
+                });
+
+                // Confirmar logout
+                confirmLogout?.addEventListener('click', () => {
+                    this.performLogout();
+                });
+
+                // Cerrar modal con click fuera
+                logoutModal?.addEventListener('click', (e) => {
+                    if (e.target === logoutModal) {
+                        this.hideLogoutModal();
+                    }
+                });
+
+                // Cerrar modal con tecla ESC
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && logoutModal.classList.contains('show')) {
+                        this.hideLogoutModal();
+                    }
+                });
+            }
+
+            /**
+             * Muestra el modal de confirmación de logout
+             */
+            showLogoutModal() {
+                const logoutModal = document.getElementById('logoutModal');
+                const userDropdown = document.getElementById('userDropdown');
+
+                // Cerrar dropdown si está abierto
+                userDropdown?.classList.remove('show');
+
+                // Mostrar modal
+                logoutModal?.classList.add('show');
+            }
+
+            /**
+             * Oculta el modal de confirmación de logout
+             */
+            hideLogoutModal() {
+                const logoutModal = document.getElementById('logoutModal');
+                logoutModal?.classList.remove('show');
+            }
+
+            /**
+             * Realiza el logout del usuario
+             */
+            performLogout() {
+                // Limpiar sessionStorage
+                sessionStorage.removeItem('currentUser');
+
+                // Limpiar cualquier otro dato de sesión que pueda existir
+                sessionStorage.clear();
+
+                // Opcionalmente limpiar localStorage si se guardó algo temporal
+                // localStorage.removeItem('tempData');
+
+                // Redireccionar al login
+                window.location.href = 'login.html';
+            }
+
+            /**
+             * Carga un módulo específico
+             */
+            loadModule(moduleName) {
+                this.currentModule = moduleName;
+
+                // Actualizar título
+                const titles = {
+                    'dashboard': 'Dashboard',
+                    'torneos': 'Gestión de Torneos',
+                    'equipos': 'Equipos',
+                    'jugadores': 'Jugadores',
+                    'roles': 'Roles de Partidos',
+                    'partidos': 'Mis Partidos',
+                    'resultados': 'Resultados',
+                    'estadisticas': 'Estadísticas',
+                    'clasificacion': 'Clasificación',
+                    'inscripciones': 'Inscripciones',
+                    'pagos': 'Pagos',
+                    'perfil': 'Mi Perfil',
+                    'configuracion': 'Configuración'
+                };
+
+                this.pageTitle.textContent = titles[moduleName] || 'Dashboard';
+
+                // Cargar contenido del módulo
+                this.contentArea.innerHTML = this.getModuleContent(moduleName);
+
+                // Inicializar componentes del módulo
+                if (moduleName === 'dashboard') {
+                    this.initializeDashboard();
+                }
+            }
+
+            /**
+             * Obtiene el contenido HTML de un módulo
+             */
+            getModuleContent(moduleName) {
+                const contents = {
+                    'dashboard': this.getDashboardContent(),
+                    'torneos': '<div class="content-card"><h3>Módulo de Torneos</h3><p>En desarrollo...</p></div>',
+                    'equipos': '<div class="content-card"><h3>Módulo de Equipos</h3><p>En desarrollo...</p></div>',
+                    'jugadores': '<div class="content-card"><h3>Módulo de Jugadores</h3><p>En desarrollo...</p></div>',
+                    'roles': '<div class="content-card"><h3>Módulo de Roles de Partidos</h3><p>En desarrollo...</p></div>',
+                    'partidos': '<div class="content-card"><h3>Mis Partidos</h3><p>En desarrollo...</p></div>',
+                    'resultados': '<div class="content-card"><h3>Resultados</h3><p>En desarrollo...</p></div>',
+                    'estadisticas': '<div class="content-card"><h3>Estadísticas</h3><p>En desarrollo...</p></div>',
+                    'clasificacion': '<div class="content-card"><h3>Clasificación</h3><p>En desarrollo...</p></div>',
+                    'inscripciones': '<div class="content-card"><h3>Inscripciones</h3><p>En desarrollo...</p></div>',
+                    'pagos': '<div class="content-card"><h3>Pagos</h3><p>En desarrollo...</p></div>',
+                    'perfil': '<div class="content-card"><h3>Mi Perfil</h3><p>En desarrollo...</p></div>',
+                    'configuracion': '<div class="content-card"><h3>Configuración</h3><p>En desarrollo...</p></div>'
+                };
+
+                return contents[moduleName] || '<div class="content-card"><h3>Módulo no encontrado</h3></div>';
+            }
+
+            /**
+             * Genera el contenido del dashboard principal
+             */
+            getDashboardContent() {
+                return `
+                    <!-- Stats Row -->
+                    <div class="row stats-row g-3">
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div>
+                                        <div class="stat-value">8</div>
+                                        <div class="stat-label">Torneos Activos</div>
+                                    </div>
+                                    <div class="stat-icon blue">
+                                        <i class="fas fa-trophy"></i>
+                                    </div>
+                                </div>
+                                <span class="stat-trend up">
+                                    <i class="fas fa-arrow-up"></i> 12% vs mes anterior
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div>
+                                        <div class="stat-value">124</div>
+                                        <div class="stat-label">Equipos Registrados</div>
+                                    </div>
+                                    <div class="stat-icon green">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                </div>
+                                <span class="stat-trend up">
+                                    <i class="fas fa-arrow-up"></i> 8% vs mes anterior
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div>
+                                        <div class="stat-value">45</div>
+                                        <div class="stat-label">Partidos Programados</div>
+                                    </div>
+                                    <div class="stat-icon orange">
+                                        <i class="fas fa-calendar-alt"></i>
+                                    </div>
+                                </div>
+                                <span class="stat-trend up">
+                                    <i class="fas fa-arrow-up"></i> 15% vs semana anterior
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div>
+                                        <div class="stat-value">1,248</div>
+                                        <div class="stat-label">Jugadores Activos</div>
+                                    </div>
+                                    <div class="stat-icon red">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                </div>
+                                <span class="stat-trend up">
+                                    <i class="fas fa-arrow-up"></i> 5% vs mes anterior
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-lg-8">
+                            <div class="content-card">
+                                <div class="card-header-custom">
+                                    <h3 class="card-title">Partidos por Mes</h3>
+                                    <button class="card-action-btn">
+                                        <i class="fas fa-download me-2"></i>Exportar
+                                    </button>
+                                </div>
+                                <canvas id="matchesChart" height="80"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="content-card">
+                                <div class="card-header-custom">
+                                    <h3 class="card-title">Estado de Torneos</h3>
+                                </div>
+                                <canvas id="tournamentsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Matches -->
+                    <div class="content-card">
+                        <div class="card-header-custom">
+                            <h3 class="card-title">Próximos Partidos</h3>
+                            <button class="card-action-btn">
+                                <i class="fas fa-plus me-2"></i>Nuevo Partido
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table-custom">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Hora</th>
+                                        <th>Torneo</th>
+                                        <th>Equipo Local</th>
+                                        <th>Equipo Visitante</th>
+                                        <th>Cancha</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>24 Dic 2024</td>
+                                        <td>18:00</td>
+                                        <td>Torneo Navideño</td>
+                                        <td><strong>Los Tigres</strong></td>
+                                        <td><strong>Las Águilas</strong></td>
+                                        <td>Cancha 1</td>
+                                        <td><span class="badge-custom badge-success">Programado</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-link text-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>24 Dic 2024</td>
+                                        <td>19:30</td>
+                                        <td>Liga Regional</td>
+                                        <td><strong>Los Halcones</strong></td>
+                                        <td><strong>Los Leones</strong></td>
+                                        <td>Cancha 2</td>
+                                        <td><span class="badge-custom badge-success">Programado</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-link text-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>25 Dic 2024</td>
+                                        <td>17:00</td>
+                                        <td>Copa de Invierno</td>
+                                        <td><strong>Los Vikingos</strong></td>
+                                        <td><strong>Los Gladiadores</strong></td>
+                                        <td>Cancha 1</td>
+                                        <td><span class="badge-custom badge-warning">Pendiente</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-link text-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>26 Dic 2024</td>
+                                        <td>18:00</td>
+                                        <td>Torneo Navideño</td>
+                                        <td><strong>Las Panteras</strong></td>
+                                        <td><strong>Los Lobos</strong></td>
+                                        <td>Cancha 3</td>
+                                        <td><span class="badge-custom badge-success">Programado</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-link text-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>27 Dic 2024</td>
+                                        <td>20:00</td>
+                                        <td>Liga Regional</td>
+                                        <td><strong>Los Titanes</strong></td>
+                                        <td><strong>Los Espartanos</strong></td>
+                                        <td>Cancha 1</td>
+                                        <td><span class="badge-custom badge-info">Confirmado</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-link text-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+
+            /**
+             * Inicializa los gráficos del dashboard
+             */
+            initializeDashboard() {
+                // Gráfico de partidos por mes
+                const matchesCtx = document.getElementById('matchesChart');
+                if (matchesCtx) {
+                    new Chart(matchesCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+                            datasets: [{
+                                label: 'Partidos Jugados',
+                                data: [45, 52, 38, 65, 59, 70, 81, 76, 85, 92, 88, 95],
+                                borderColor: '#2563eb',
+                                backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    grid: {
+                                        color: '#e2e8f0'
+                                    }
+                                },
+                                x: {
+                                    grid: {
+                                        display: false
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Gráfico de estado de torneos
+                const tournamentsCtx = document.getElementById('tournamentsChart');
+                if (tournamentsCtx) {
+                    new Chart(tournamentsCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['En Curso', 'Programados', 'Finalizados'],
+                            datasets: [{
+                                data: [8, 5, 12],
+                                backgroundColor: [
+                                    '#2563eb',
+                                    '#f59e0b',
+                                    '#10b981'
+                                ]
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom'
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            /**
+             * Establece el item de menú activo
+             */
+            setActiveMenuItem(activeItem) {
+                this.menuItems.forEach(item => item.classList.remove('active'));
+                activeItem.classList.add('active');
+            }
+        }
+
+        // Inicializar cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', () => {
+            new DashboardManager();
+        });
+    </script>
+
+</body>
+</html>
